@@ -1,4 +1,3 @@
----
 Version The Firebolt JS SDK
 
 ## Overview
