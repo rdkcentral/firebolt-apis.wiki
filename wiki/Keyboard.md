@@ -1,5 +1,3 @@
-
-# Keyboard Module
 ---
 Version The Firebolt JS SDK
 

@@ -1,5 +1,3 @@
-
-# Localization Module
 ---
 Version The Firebolt JS SDK
 

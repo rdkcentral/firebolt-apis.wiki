@@ -1,3 +1,6 @@
+---
+title: Privacy
+---
 # Privacy Schema
 ---
 Version The Firebolt JS SDK

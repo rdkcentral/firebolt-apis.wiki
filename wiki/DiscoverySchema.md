@@ -1,3 +1,6 @@
+---
+title: Discovery
+---
 # Discovery Schema
 ---
 Version The Firebolt JS SDK

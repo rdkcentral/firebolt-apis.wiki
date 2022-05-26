@@ -1,5 +1,3 @@
-
-# Metrics Module
 ---
 Version The Firebolt JS SDK
 

@@ -1,5 +1,3 @@
-
-# SecondScreen Module
 ---
 Version The Firebolt JS SDK
 

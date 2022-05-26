@@ -1,5 +1,3 @@
-
-# Account Module
 ---
 Version The Firebolt JS SDK
 

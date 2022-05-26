@@ -1,3 +1,6 @@
+---
+title: Entertainment
+---
 # Entertainment Schema
 ---
 Version The Firebolt JS SDK

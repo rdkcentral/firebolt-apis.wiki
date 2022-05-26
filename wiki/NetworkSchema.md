@@ -1,3 +1,6 @@
+---
+title: Network
+---
 # Network Schema
 ---
 Version The Firebolt JS SDK

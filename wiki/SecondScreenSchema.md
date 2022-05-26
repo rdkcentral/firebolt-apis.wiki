@@ -1,3 +1,6 @@
+---
+title: SecondScreen
+---
 # SecondScreen Schema
 ---
 Version The Firebolt JS SDK

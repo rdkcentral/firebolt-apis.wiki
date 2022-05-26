@@ -1,5 +1,3 @@
-
-# Parameters Module
 ---
 Version The Firebolt JS SDK
 

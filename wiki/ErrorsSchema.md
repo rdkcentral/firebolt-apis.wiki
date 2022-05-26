@@ -1,3 +1,6 @@
+---
+title: Errors
+---
 # Errors Schema
 ---
 Version The Firebolt JS SDK

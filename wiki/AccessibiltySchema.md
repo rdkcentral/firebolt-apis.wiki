@@ -1,3 +1,6 @@
+---
+title: Accessibilty
+---
 # Accessibilty Schema
 ---
 Version The Firebolt JS SDK

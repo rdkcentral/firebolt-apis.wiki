@@ -1,3 +1,6 @@
+---
+title: Types
+---
 # Types Schema
 ---
 Version The Firebolt JS SDK

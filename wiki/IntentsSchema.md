@@ -1,3 +1,6 @@
+---
+title: Intents
+---
 # Intents Schema
 ---
 Version The Firebolt JS SDK

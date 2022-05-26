@@ -1,3 +1,6 @@
+---
+title: Firebolt
+---
 # Firebolt Schema
 ---
 Version The Firebolt JS SDK
