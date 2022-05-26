@@ -3,7 +3,7 @@ title: Entertainment
 ---
 # Entertainment Schema
 ---
-Version The Firebolt JS SDK
+Version The Firebolt JS Manage SDK [Alpha 4]
 
 
 ## JSON-Schema

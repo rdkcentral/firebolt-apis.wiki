@@ -1,47 +1,32 @@
-Version The Firebolt JS SDK
+Version The Firebolt JS Manage SDK [Alpha 4]
 
 ## Overview
- A module for querying about the device and it's capabilities.
+ A module for managing device settings.
 
 ## OpenRPC
-Firebolt APIs are maintained in the [rdkcentral/firebolt-core-sdk](https://github.com/rdkcentral/firebolt-core-sdk) GitHub repository.
+Firebolt APIs are maintained in the [rdkcentral/firebolt-manage-sdk.git](https://github.com/rdkcentral/firebolt-manage-sdk.git) GitHub repository.
 
-You can see this API in the [device.json](https://github.com/rdkcentral/firebolt-core-sdk/blob/main/src/modules/device.json) OpenRPC JSON-Schema document. 
+You can see this API in the [device.json](https://github.com/rdkcentral/firebolt-manage-sdk.git/blob/main/src/modules/device.json) OpenRPC JSON-Schema document. 
 
 ## Table of Contents
  - [Overview](#overview)
  - [OpenRPC](#openrpc)
  - [Usage](#usage)
  - [Methods](#methods)
-    - [audio](#audio)
-    - [distributor](#distributor)
-    - [hdcp](#hdcp)
-    - [hdr](#hdr)
-    - [id](#id)
+    - [developerMode](#developermode)
     - [listen](#listen)
-    - [make](#make)
-    - [model](#model)
     - [name](#name)
-    - [network](#network)
     - [once](#once)
-    - [platform](#platform)
-    - [screenResolution](#screenresolution)
-    - [sku](#sku)
-    - [type](#type)
-    - [uid](#uid)
-    - [version](#version)
-    - [videoResolution](#videoresolution)
-
+    - [postalCode](#postalcode)
+    - [provide](#provide)
+    - [provision](#provision)
+    - [Additional Methods](#additional-methods)    
  - [Events](#events)
 
     - [Additional Events](#additional-events)
-
+ - [Provider Interfaces](#provider-interfaces)
+    - [DeviceSettingsProvider](#devicesettingsprovider)
  - [Schemas](#schemas)
-    - [Resolution](#resolution)
-    - [NetworkType](#networktype)
-    - [NetworkState](#networkstate)
-    - [AudioProfiles](#audioprofiles)
-    - [AudioProfile](#audioprofile)
 
 <span></span>
 
@@ -49,13 +34,13 @@ You can see this API in the [device.json](https://github.com/rdkcentral/firebolt
 To use the Device module, you can import it into your project from the Firebolt SDK:
 
 ```javascript
-import { Device } from '@firebolt-js/sdk'
+import { Device } from '@firebolt-js/manage-sdk'
 ```
 
 
 ## Methods
-### audio
-Get the supported audio profiles
+### developerMode
+Whether or not developer mode is enabled.
 
 
 
@@ -63,7 +48,7 @@ To get the value, call the method with no parameters:
 
 
 ```typescript
-function audio(): Promise<AudioProfiles>
+function developerMode(): Promise<boolean>
 ```
 
 
@@ -71,631 +56,7 @@ Promise resolution:
 
 | Type | Description |
 | ---- | ----------- |
-| [`AudioProfiles`](#audioprofiles) | the supported audio profiles |
-
-
-**Examples**
-
-Getting the supported audio profiles
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.audio()
-    .then(supportedAudioProfiles => {
-        console.log(supportedAudioProfiles)
-    })
-```
-Value of `supportedAudioProfiles`:
-
-```javascript
-{
-  "stereo": true,
-  "dolbyDigital5.1": true,
-  "dolbyDigital5.1+": true,
-  "dolbyAtmos": true
-}
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.audio",
-  "params": {}
-}
-```
-
-Response:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": {
-    "stereo": true,
-    "dolbyDigital5.1": true,
-    "dolbyDigital5.1+": true,
-    "dolbyAtmos": true
-  }
-}
-```
-
-</details>
-
-
-
-
-
-
-
-To subscribe to notifications when the value changes, pass a function as the only parameter:
-
-
-```typescript
-function audio(subscriber: (supportedAudioProfiles: AudioProfiles) => void): Promise<boolean>
-```
-
-
-Parameters:
-
-| Param                  | Type                 | Required                 | Summary                 |
-| ---------------------- | -------------------- | ------------------------ | ----------------------- |
-| `subscriber` | `Function` | Yes | A callback that gets invoked when the value for audio changes |
-
-Promise resolution:
-
-| Type | Summary |
-| ---- | ------- |
-| `listenerId` | The id of the listener that can be used with Device.clear(listenerId) to unsubscribe |
-
-Callback parameters:
-
-| Param                  | Type                 | Required                 | Summary                 |
-| ---------------------- | -------------------- | ------------------------ | ----------------------- |
-| `supportedAudioProfiles` | [`AudioProfiles`](#audioprofiles) | Yes | the supported audio profiles  |
-
-**Examples**
-
-Getting the supported audio profiles
-
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.audio(supportedAudioProfiles => {
-  // property value was changed
-  console.log(supportedAudioProfiles)
-}).then(listenerId => {
-  // you can clear this listener w/ Device.clear(listenerId)
-})
-```
-
-value of `supportedAudioProfiles`:
-
-```javascript
-{
-  "stereo": true,
-  "dolbyDigital5.1": true,
-  "dolbyDigital5.1+": true,
-  "dolbyAtmos": true
-}
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.onAudioChanged",
-  "params": {
-    "listen": true
-  }
-}
-```
-
-Response:
-```json
-{
-  "jsonrpc": "2.0",
-  "id": "1",
-  "result": {
-    "listening": "true"
-  }
-}
-```
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": {
-    "stereo": true,
-    "dolbyDigital5.1": true,
-    "dolbyDigital5.1+": true,
-    "dolbyAtmos": true
-  }
-}
-```
-
-</details>
-
-
-
----
-
-
-### distributor
-Get the distributor ID for this device
-
-
-
-To get the value, call the method with no parameters:
-
-
-```typescript
-function distributor(): Promise<string>
-```
-
-
-Promise resolution:
-
-| Type | Description |
-| ---- | ----------- |
-| `string` | the distributor ID |
-
-
-**Examples**
-
-Getting the distributor ID
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.distributor()
-    .then(distributorId => {
-        console.log(distributorId)
-    })
-```
-Value of `distributorId`:
-
-```javascript
-"Company"
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.distributor",
-  "params": {}
-}
-```
-
-Response:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": "Company"
-}
-```
-
-</details>
-
-
-
-
-
-
-
-
-### hdcp
-Get the supported HDCP profiles
-
-
-
-To get the value, call the method with no parameters:
-
-
-```typescript
-function hdcp(): Promise<BooleanMap>
-```
-
-
-Promise resolution:
-
-| Type | Description |
-| ---- | ----------- |
-| [`BooleanMap`](./TypesSchema#/definitions/BooleanMap) | the supported HDCP profiles |
-
-
-**Examples**
-
-Getting the supported HDCP profiles
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.hdcp()
-    .then(supportedHdcpProfiles => {
-        console.log(supportedHdcpProfiles)
-    })
-```
-Value of `supportedHdcpProfiles`:
-
-```javascript
-{
-  "hdcp1.4": true,
-  "hdcp2.2": true
-}
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.hdcp",
-  "params": {}
-}
-```
-
-Response:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": {
-    "hdcp1.4": true,
-    "hdcp2.2": true
-  }
-}
-```
-
-</details>
-
-
-
-
-
-
-
-To subscribe to notifications when the value changes, pass a function as the only parameter:
-
-
-```typescript
-function hdcp(subscriber: (supportedHdcpProfiles: BooleanMap) => void): Promise<boolean>
-```
-
-
-Parameters:
-
-| Param                  | Type                 | Required                 | Summary                 |
-| ---------------------- | -------------------- | ------------------------ | ----------------------- |
-| `subscriber` | `Function` | Yes | A callback that gets invoked when the value for hdcp changes |
-
-Promise resolution:
-
-| Type | Summary |
-| ---- | ------- |
-| `listenerId` | The id of the listener that can be used with Device.clear(listenerId) to unsubscribe |
-
-Callback parameters:
-
-| Param                  | Type                 | Required                 | Summary                 |
-| ---------------------- | -------------------- | ------------------------ | ----------------------- |
-| `supportedHdcpProfiles` | [`BooleanMap`](./TypesSchema#/definitions/BooleanMap) | Yes | the supported HDCP profiles  |
-
-**Examples**
-
-Getting the supported HDCP profiles
-
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.hdcp(supportedHdcpProfiles => {
-  // property value was changed
-  console.log(supportedHdcpProfiles)
-}).then(listenerId => {
-  // you can clear this listener w/ Device.clear(listenerId)
-})
-```
-
-value of `supportedHdcpProfiles`:
-
-```javascript
-{
-  "hdcp1.4": true,
-  "hdcp2.2": true
-}
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.onHdcpChanged",
-  "params": {
-    "listen": true
-  }
-}
-```
-
-Response:
-```json
-{
-  "jsonrpc": "2.0",
-  "id": "1",
-  "result": {
-    "listening": "true"
-  }
-}
-```
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": {
-    "hdcp1.4": true,
-    "hdcp2.2": true
-  }
-}
-```
-
-</details>
-
-
-
----
-
-
-### hdr
-Get the supported HDR profiles
-
-
-
-To get the value, call the method with no parameters:
-
-
-```typescript
-function hdr(): Promise<BooleanMap>
-```
-
-
-Promise resolution:
-
-| Type | Description |
-| ---- | ----------- |
-| [`BooleanMap`](./TypesSchema#/definitions/BooleanMap) | the supported HDR profiles |
-
-
-**Examples**
-
-Getting the supported HDR profiles
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.hdr()
-    .then(supportedHdrProfiles => {
-        console.log(supportedHdrProfiles)
-    })
-```
-Value of `supportedHdrProfiles`:
-
-```javascript
-{
-  "hdr10": true,
-  "hdr10Plus": true,
-  "dolbyVision": true,
-  "hlg": true
-}
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.hdr",
-  "params": {}
-}
-```
-
-Response:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": {
-    "hdr10": true,
-    "hdr10Plus": true,
-    "dolbyVision": true,
-    "hlg": true
-  }
-}
-```
-
-</details>
-
-
-
-
-
-
-
-To subscribe to notifications when the value changes, pass a function as the only parameter:
-
-
-```typescript
-function hdr(subscriber: (supportedHdrProfiles: BooleanMap) => void): Promise<boolean>
-```
-
-
-Parameters:
-
-| Param                  | Type                 | Required                 | Summary                 |
-| ---------------------- | -------------------- | ------------------------ | ----------------------- |
-| `subscriber` | `Function` | Yes | A callback that gets invoked when the value for hdr changes |
-
-Promise resolution:
-
-| Type | Summary |
-| ---- | ------- |
-| `listenerId` | The id of the listener that can be used with Device.clear(listenerId) to unsubscribe |
-
-Callback parameters:
-
-| Param                  | Type                 | Required                 | Summary                 |
-| ---------------------- | -------------------- | ------------------------ | ----------------------- |
-| `supportedHdrProfiles` | [`BooleanMap`](./TypesSchema#/definitions/BooleanMap) | Yes | the supported HDR profiles  |
-
-**Examples**
-
-Getting the supported HDR profiles
-
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.hdr(supportedHdrProfiles => {
-  // property value was changed
-  console.log(supportedHdrProfiles)
-}).then(listenerId => {
-  // you can clear this listener w/ Device.clear(listenerId)
-})
-```
-
-value of `supportedHdrProfiles`:
-
-```javascript
-{
-  "hdr10": true,
-  "hdr10Plus": true,
-  "dolbyVision": true,
-  "hlg": true
-}
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.onHdrChanged",
-  "params": {
-    "listen": true
-  }
-}
-```
-
-Response:
-```json
-{
-  "jsonrpc": "2.0",
-  "id": "1",
-  "result": {
-    "listening": "true"
-  }
-}
-```
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": {
-    "hdr10": true,
-    "hdr10Plus": true,
-    "dolbyVision": true,
-    "hlg": true
-  }
-}
-```
-
-</details>
-
-
-
----
-
-
-### id
-Get the platform back-office device identifier
-
-
-
-To get the value, call the method with no parameters:
-
-
-```typescript
-function id(): Promise<string>
-```
-
-
-Promise resolution:
-
-| Type | Description |
-| ---- | ----------- |
-| `string` | the id |
+| `boolean` |  |
 
 
 **Examples**
@@ -705,17 +66,17 @@ Default Example
 JavaScript:
 
 ```javascript
-import { Device } from '@firebolt-js/sdk'
+import { Device } from '@firebolt-js/manage-sdk'
 
-Device.id()
-    .then(id => {
-        console.log(id)
+Device.developerMode()
+    .then(developerMode => {
+        console.log(developerMode)
     })
 ```
-Value of `id`:
+Value of `developerMode`:
 
 ```javascript
-"123"
+true
 ```
 
 
@@ -728,7 +89,7 @@ Request:
 {
   "jsonrpc": "2.0",
   "id": 1,
-  "method": "device.id",
+  "method": "device.developerMode",
   "params": {}
 }
 ```
@@ -739,7 +100,7 @@ Response:
 {
   "jsonrpc": "2.0",
   "id": 1,
-  "result": "123"
+  "result": true
 }
 ```
 
@@ -749,7 +110,166 @@ Response:
 
 
 
+To set the value, pass in the new value as the only parameter:
 
+
+```typescript
+function developerMode(value: boolean): Promise<void>
+```
+
+
+Parameters:
+
+| Param                  | Type                 | Required                 | Summary                 |
+| ---------------------- | -------------------- | ------------------------ | ----------------------- |
+| `value` | `boolean` | true |   |
+
+Promise resolution:
+
+| Type | Summary |
+| ---- | ------- |
+| `void` | Promise resolves with no value when the operation is complete. |
+
+**Examples**
+
+
+
+
+JavaScript:
+
+```javascript
+import { Device } from '@firebolt-js/manage-sdk'
+
+Device.developerMode(true)
+    .then(response => {
+        // property value has been set
+    })
+```
+
+
+<details>
+  <summary>JSON-RPC:</summary>
+
+Request:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "device.setDeveloperMode",
+  "params": {
+    "value": true
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": null
+}
+```
+
+</details>
+
+
+
+
+
+To subscribe to notifications when the value changes, pass a function as the only parameter:
+
+
+```typescript
+function developerMode(subscriber: (developerMode: boolean) => void): Promise<boolean>
+```
+
+
+Parameters:
+
+| Param                  | Type                 | Required                 | Summary                 |
+| ---------------------- | -------------------- | ------------------------ | ----------------------- |
+| `subscriber` | `Function` | Yes | A callback that gets invoked when the value for developerMode changes |
+
+Promise resolution:
+
+| Type | Summary |
+| ---- | ------- |
+| `listenerId` | The id of the listener that can be used with Device.clear(listenerId) to unsubscribe |
+
+Callback parameters:
+
+| Param                  | Type                 | Required                 | Summary                 |
+| ---------------------- | -------------------- | ------------------------ | ----------------------- |
+| `developerMode` | `boolean` | Yes |   |
+
+**Examples**
+
+Default Example
+
+
+JavaScript:
+
+```javascript
+import { Device } from '@firebolt-js/manage-sdk'
+
+Device.developerMode(developerMode => {
+  // property value was changed
+  console.log(developerMode)
+}).then(listenerId => {
+  // you can clear this listener w/ Device.clear(listenerId)
+})
+```
+
+value of `developerMode`:
+
+```javascript
+true
+```
+
+
+<details>
+  <summary>JSON-RPC:</summary>
+
+Request:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "device.onDeveloperModeChanged",
+  "params": {
+    "listen": true
+  }
+}
+```
+
+Response:
+```json
+{
+  "jsonrpc": "2.0",
+  "id": "1",
+  "result": {
+    "listening": "true"
+  }
+}
+```
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": true
+}
+```
+
+</details>
+
+
+
+---
 
 
 ### listen
@@ -815,156 +335,8 @@ See [Listening for events](../../docs/listening-for-events/) for more informatio
 
 ---
 
-### make
-Get the device make
-
-
-
-To get the value, call the method with no parameters:
-
-
-```typescript
-function make(): Promise<string>
-```
-
-
-Promise resolution:
-
-| Type | Description |
-| ---- | ----------- |
-| `string` | the device make |
-
-
-**Examples**
-
-Getting the device make
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.make()
-    .then(make => {
-        console.log(make)
-    })
-```
-Value of `make`:
-
-```javascript
-"Arris"
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.make",
-  "params": {}
-}
-```
-
-Response:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": "Arris"
-}
-```
-
-</details>
-
-
-
-
-
-
-
-
-### model
-Get the device model
-
-
-
-To get the value, call the method with no parameters:
-
-
-```typescript
-function model(): Promise<string>
-```
-
-
-Promise resolution:
-
-| Type | Description |
-| ---- | ----------- |
-| `string` | the device model |
-
-
-**Examples**
-
-Getting the device model
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.model()
-    .then(model => {
-        console.log(model)
-    })
-```
-Value of `model`:
-
-```javascript
-"xi6"
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.model",
-  "params": {}
-}
-```
-
-Response:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": "xi6"
-}
-```
-
-</details>
-
-
-
-
-
-
-
-
 ### name
-The human readable name of the device
+The user-assigned name of this device.
 
 
 
@@ -980,24 +352,24 @@ Promise resolution:
 
 | Type | Description |
 | ---- | ----------- |
-| `string` | the device friendly-name |
+| `string` |  |
 
 
 **Examples**
 
-Example value for device name
+Default Example
 
 JavaScript:
 
 ```javascript
-import { Device } from '@firebolt-js/sdk'
+import { Device } from '@firebolt-js/manage-sdk'
 
 Device.name()
-    .then(value => {
-        console.log(value)
+    .then(name => {
+        console.log(name)
     })
 ```
-Value of `value`:
+Value of `name`:
 
 ```javascript
 "Living Room"
@@ -1034,13 +406,80 @@ Response:
 
 
 
+To set the value, pass in the new value as the only parameter:
+
+
+```typescript
+function name(value: string): Promise<void>
+```
+
+
+Parameters:
+
+| Param                  | Type                 | Required                 | Summary                 |
+| ---------------------- | -------------------- | ------------------------ | ----------------------- |
+| `value` | `string` | true |   |
+
+Promise resolution:
+
+| Type | Summary |
+| ---- | ------- |
+| `void` | Promise resolves with no value when the operation is complete. |
+
+**Examples**
+
+
+
+
+JavaScript:
+
+```javascript
+import { Device } from '@firebolt-js/manage-sdk'
+
+Device.name("Living Room")
+    .then(response => {
+        // property value has been set
+    })
+```
+
+
+<details>
+  <summary>JSON-RPC:</summary>
+
+Request:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "device.setName",
+  "params": {
+    "value": "Living Room"
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": null
+}
+```
+
+</details>
+
+
+
 
 
 To subscribe to notifications when the value changes, pass a function as the only parameter:
 
 
 ```typescript
-function name(subscriber: (value: string) => void): Promise<boolean>
+function name(subscriber: (name: string) => void): Promise<boolean>
 ```
 
 
@@ -1060,27 +499,27 @@ Callback parameters:
 
 | Param                  | Type                 | Required                 | Summary                 |
 | ---------------------- | -------------------- | ------------------------ | ----------------------- |
-| `value` | `string` | Yes | the device friendly-name  |
+| `name` | `string` | Yes |   |
 
 **Examples**
 
-Example value for device name
+Default Example
 
 
 JavaScript:
 
 ```javascript
-import { Device } from '@firebolt-js/sdk'
+import { Device } from '@firebolt-js/manage-sdk'
 
-Device.name(value => {
+Device.name(name => {
   // property value was changed
-  console.log(value)
+  console.log(name)
 }).then(listenerId => {
   // you can clear this listener w/ Device.clear(listenerId)
 })
 ```
 
-value of `value`:
+value of `name`:
 
 ```javascript
 "Living Room"
@@ -1119,187 +558,6 @@ Response:
   "jsonrpc": "2.0",
   "id": 1,
   "result": "Living Room"
-}
-```
-
-</details>
-
-
-
----
-
-
-### network
-Get the current network status and type
-
-
-
-To get the value, call the method with no parameters:
-
-
-```typescript
-function network(): Promise<object>
-```
-
-
-Promise resolution:
-
-the status and type
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| `state` | [`NetworkState`](#networkstate) |  |
-| `type` | [`NetworkType`](#networktype) |  |
-
-
-**Examples**
-
-Getting the network info
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.network()
-    .then(networkInfo => {
-        console.log(networkInfo)
-    })
-```
-Value of `networkInfo`:
-
-```javascript
-{
-  "state": "connected",
-  "type": "wifi"
-}
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.network",
-  "params": {}
-}
-```
-
-Response:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": {
-    "state": "connected",
-    "type": "wifi"
-  }
-}
-```
-
-</details>
-
-
-
-
-
-
-
-To subscribe to notifications when the value changes, pass a function as the only parameter:
-
-
-```typescript
-function network(subscriber: (networkInfo: object) => void): Promise<boolean>
-```
-
-
-Parameters:
-
-| Param                  | Type                 | Required                 | Summary                 |
-| ---------------------- | -------------------- | ------------------------ | ----------------------- |
-| `subscriber` | `Function` | Yes | A callback that gets invoked when the value for network changes |
-
-Promise resolution:
-
-| Type | Summary |
-| ---- | ------- |
-| `listenerId` | The id of the listener that can be used with Device.clear(listenerId) to unsubscribe |
-
-Callback parameters:
-
-| Param                  | Type                 | Required                 | Summary                 |
-| ---------------------- | -------------------- | ------------------------ | ----------------------- |
-| `networkInfo` | `object` | Yes | the status and type  |
-
-**Examples**
-
-Getting the network info
-
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.network(networkInfo => {
-  // property value was changed
-  console.log(networkInfo)
-}).then(listenerId => {
-  // you can clear this listener w/ Device.clear(listenerId)
-})
-```
-
-value of `networkInfo`:
-
-```javascript
-{
-  "state": "connected",
-  "type": "wifi"
-}
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.onNetworkChanged",
-  "params": {
-    "listen": true
-  }
-}
-```
-
-Response:
-```json
-{
-  "jsonrpc": "2.0",
-  "id": "1",
-  "result": {
-    "listening": "true"
-  }
-}
-```
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": {
-    "state": "connected",
-    "type": "wifi"
-  }
 }
 ```
 
@@ -1373,8 +631,8 @@ See [Listening for events](../../docs/listening-for-events/) for more informatio
 
 ---
 
-### platform
-Get the platform ID for this device
+### postalCode
+The user-asigned postal code of this device.
 
 
 
@@ -1382,7 +640,7 @@ To get the value, call the method with no parameters:
 
 
 ```typescript
-function platform(): Promise<string>
+function postalCode(): Promise<string>
 ```
 
 
@@ -1390,27 +648,27 @@ Promise resolution:
 
 | Type | Description |
 | ---- | ----------- |
-| `string` | the platform ID |
+| `string` |  |
 
 
 **Examples**
 
-Getting the platform ID
+Default Example
 
 JavaScript:
 
 ```javascript
-import { Device } from '@firebolt-js/sdk'
+import { Device } from '@firebolt-js/manage-sdk'
 
-Device.platform()
-    .then(platformId => {
-        console.log(platformId)
+Device.postalCode()
+    .then(code => {
+        console.log(code)
     })
 ```
-Value of `platformId`:
+Value of `code`:
 
 ```javascript
-"WPE"
+"19103"
 ```
 
 
@@ -1423,7 +681,7 @@ Request:
 {
   "jsonrpc": "2.0",
   "id": 1,
-  "method": "device.platform",
+  "method": "device.postalCode",
   "params": {}
 }
 ```
@@ -1434,7 +692,7 @@ Response:
 {
   "jsonrpc": "2.0",
   "id": 1,
-  "result": "WPE"
+  "result": "19103"
 }
 ```
 
@@ -1444,50 +702,40 @@ Response:
 
 
 
-
-
-
-### screenResolution
-Get the current screen resolution
-
-
-
-To get the value, call the method with no parameters:
+To set the value, pass in the new value as the only parameter:
 
 
 ```typescript
-function screenResolution(): Promise<[bigint, bigint]>
+function postalCode(value: string): Promise<void>
 ```
 
 
+Parameters:
+
+| Param                  | Type                 | Required                 | Summary                 |
+| ---------------------- | -------------------- | ------------------------ | ----------------------- |
+| `value` | `string` | true |   |
+
 Promise resolution:
 
-| Type | Description |
-| ---- | ----------- |
-| `[bigint, bigint]` | the resolution |
-
+| Type | Summary |
+| ---- | ------- |
+| `void` | Promise resolves with no value when the operation is complete. |
 
 **Examples**
 
-Getting the screen resolution
+
+
 
 JavaScript:
 
 ```javascript
-import { Device } from '@firebolt-js/sdk'
+import { Device } from '@firebolt-js/manage-sdk'
 
-Device.screenResolution()
-    .then(screenResolution => {
-        console.log(screenResolution)
+Device.postalCode("19103")
+    .then(response => {
+        // property value has been set
     })
-```
-Value of `screenResolution`:
-
-```javascript
-[
-  1920,
-  1080
-]
 ```
 
 
@@ -1500,8 +748,10 @@ Request:
 {
   "jsonrpc": "2.0",
   "id": 1,
-  "method": "device.screenResolution",
-  "params": {}
+  "method": "device.setPostalCode",
+  "params": {
+    "value": "19103"
+  }
 }
 ```
 
@@ -1511,16 +761,11 @@ Response:
 {
   "jsonrpc": "2.0",
   "id": 1,
-  "result": [
-    1920,
-    1080
-  ]
+  "result": null
 }
 ```
 
 </details>
-
-
 
 
 
@@ -1530,7 +775,7 @@ To subscribe to notifications when the value changes, pass a function as the onl
 
 
 ```typescript
-function screenResolution(subscriber: (screenResolution: [bigint, bigint]) => void): Promise<boolean>
+function postalCode(subscriber: (code: string) => void): Promise<boolean>
 ```
 
 
@@ -1538,7 +783,7 @@ Parameters:
 
 | Param                  | Type                 | Required                 | Summary                 |
 | ---------------------- | -------------------- | ------------------------ | ----------------------- |
-| `subscriber` | `Function` | Yes | A callback that gets invoked when the value for screenResolution changes |
+| `subscriber` | `Function` | Yes | A callback that gets invoked when the value for postalCode changes |
 
 Promise resolution:
 
@@ -1550,33 +795,30 @@ Callback parameters:
 
 | Param                  | Type                 | Required                 | Summary                 |
 | ---------------------- | -------------------- | ------------------------ | ----------------------- |
-| `screenResolution` | `[bigint, bigint]` | Yes | the resolution  |
+| `code` | `string` | Yes |   |
 
 **Examples**
 
-Getting the screen resolution
+Default Example
 
 
 JavaScript:
 
 ```javascript
-import { Device } from '@firebolt-js/sdk'
+import { Device } from '@firebolt-js/manage-sdk'
 
-Device.screenResolution(screenResolution => {
+Device.postalCode(code => {
   // property value was changed
-  console.log(screenResolution)
+  console.log(code)
 }).then(listenerId => {
   // you can clear this listener w/ Device.clear(listenerId)
 })
 ```
 
-value of `screenResolution`:
+value of `code`:
 
 ```javascript
-[
-  1920,
-  1080
-]
+"19103"
 ```
 
 
@@ -1589,7 +831,7 @@ Request:
 {
   "jsonrpc": "2.0",
   "id": 1,
-  "method": "device.onScreenResolutionChanged",
+  "method": "device.onPostalCodeChanged",
   "params": {
     "listen": true
   }
@@ -1611,10 +853,7 @@ Response:
 {
   "jsonrpc": "2.0",
   "id": 1,
-  "result": [
-    1920,
-    1080
-  ]
+  "result": "19103"
 }
 ```
 
@@ -1625,464 +864,73 @@ Response:
 ---
 
 
-### sku
-Get the device sku
+### provide
 
+Register to provide a capability from this module.
 
-
-To get the value, call the method with no parameters:
-
+See [Provider Interfaces](#provider-interfaces), for more info.
 
 ```typescript
-function sku(): Promise<string>
+function provide(provider: object | class): Promise<void>
 ```
-
-
-Promise resolution:
-
-| Type | Description |
-| ---- | ----------- |
-| `string` | the device sku |
-
-
-**Examples**
-
-Getting the device sku
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.sku()
-    .then(sku => {
-        console.log(sku)
-    })
-```
-Value of `sku`:
-
-```javascript
-"AX061AEI"
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.sku",
-  "params": {}
-}
-```
-
-Response:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": "AX061AEI"
-}
-```
-
-</details>
-
-
-
-
-
-
-
-
-### type
-Get the device type
-
-
-
-To get the value, call the method with no parameters:
-
-
-```typescript
-function type(): Promise<string>
-```
-
-
-Promise resolution:
-
-| Type | Description |
-| ---- | ----------- |
-| `string` | the device type |
-
-
-**Examples**
-
-Getting the device type
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.type()
-    .then(deviceType => {
-        console.log(deviceType)
-    })
-```
-Value of `deviceType`:
-
-```javascript
-"STB"
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.type",
-  "params": {}
-}
-```
-
-Response:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": "STB"
-}
-```
-
-</details>
-
-
-
-
-
-
-
-
-### uid
-Gets a unique id for the current app & device
-
-
-
-To get the value, call the method with no parameters:
-
-
-```typescript
-function uid(): Promise<string>
-```
-
-
-Promise resolution:
-
-| Type | Description |
-| ---- | ----------- |
-| `string` | a unique ID |
-
-
-**Examples**
-
-Getting the unique ID
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.uid()
-    .then(uniqueId => {
-        console.log(uniqueId)
-    })
-```
-Value of `uniqueId`:
-
-```javascript
-"ee6723b8-7ab3-462c-8d93-dbf61227998e"
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.uid",
-  "params": {}
-}
-```
-
-Response:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": "ee6723b8-7ab3-462c-8d93-dbf61227998e"
-}
-```
-
-</details>
-
-
-
-
-
-
-
-
-### version
-Get the SDK, OS and other version info
-
-
-
-To get the value, call the method with no parameters:
-
-
-```typescript
-function version(): Promise<object>
-```
-
-
-Promise resolution:
-
-the versions
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| `sdk` | [`SemanticVersion`](./TypesSchema#/definitions/SemanticVersion) | The Firebolt SDK version |
-| `os` | [`SemanticVersion`](./TypesSchema#/definitions/SemanticVersion) | The Firebolt OS version |
-| `debug` | `string` | Detail version as a string, for debugging purposes |
-
-
-**Examples**
-
-Getting the os and sdk versions
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.version()
-    .then(versions => {
-        console.log(versions)
-    })
-```
-Value of `versions`:
-
-```javascript
-{
-  "sdk": {
-    "major": 0,
-    "minor": 5,
-    "patch": 0,
-    "readable": "Firebolt JS SDK v0.5.0"
-  },
-  "os": {
-    "major": 0,
-    "minor": 1,
-    "patch": 0,
-    "readable": "Firebolt OS v0.1.0"
-  },
-  "debug": ""
-}
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.version",
-  "params": {}
-}
-```
-
-Response:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": {
-    "sdk": {
-      "major": 0,
-      "minor": 5,
-      "patch": 0,
-      "readable": "Firebolt JS SDK v0.5.0"
-    },
-    "os": {
-      "major": 0,
-      "minor": 1,
-      "patch": 0,
-      "readable": "Firebolt OS v0.1.0"
-    },
-    "debug": ""
-  }
-}
-```
-
-</details>
-
-
-
-
-
-
-
-
-### videoResolution
-Get the current video resolution
-
-
-
-To get the value, call the method with no parameters:
-
-
-```typescript
-function videoResolution(): Promise<[bigint, bigint]>
-```
-
-
-Promise resolution:
-
-| Type | Description |
-| ---- | ----------- |
-| `[bigint, bigint]` | the resolution |
-
-
-**Examples**
-
-Getting the video resolution
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.videoResolution()
-    .then(videoResolution => {
-        console.log(videoResolution)
-    })
-```
-Value of `videoResolution`:
-
-```javascript
-[
-  1920,
-  1080
-]
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.videoResolution",
-  "params": {}
-}
-```
-
-Response:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": [
-    1920,
-    1080
-  ]
-}
-```
-
-</details>
-
-
-
-
-
-
-
-To subscribe to notifications when the value changes, pass a function as the only parameter:
-
-
-```typescript
-function videoResolution(subscriber: (videoResolution: [bigint, bigint]) => void): Promise<boolean>
-```
-
 
 Parameters:
 
 | Param                  | Type                 | Required                 | Summary                 |
 | ---------------------- | -------------------- | ------------------------ | ----------------------- |
-| `subscriber` | `Function` | Yes | A callback that gets invoked when the value for videoResolution changes |
+| `provider` | `object | class` | true | An Object or Class that implements all of the provider interface methods.  |
+
 
 Promise resolution:
 
-| Type | Summary |
-| ---- | ------- |
-| `listenerId` | The id of the listener that can be used with Device.clear(listenerId) to unsubscribe |
+```javascript
+void
+```
 
-Callback parameters:
+
+
+---
+
+### provision
+
+Used by a distributor to push provision info to firebolt.
+
+```typescript
+function provision(accountId: string, deviceId: string): Promise<void>
+```
+
+Parameters:
 
 | Param                  | Type                 | Required                 | Summary                 |
 | ---------------------- | -------------------- | ------------------------ | ----------------------- |
-| `videoResolution` | `[bigint, bigint]` | Yes | the resolution  |
+| `accountId` | `string` | true | The id of the account that is device is attached to in the back office.  |
+| `deviceId` | `string` | true | The id of the device in the back office.  |
+
+
+Promise resolution:
+
+```javascript
+void
+```
 
 **Examples**
 
-Getting the video resolution
-
+Default Example
 
 JavaScript:
 
 ```javascript
-import { Device } from '@firebolt-js/sdk'
+import { Device } from '@firebolt-js/manage-sdk'
 
-Device.videoResolution(videoResolution => {
-  // property value was changed
-  console.log(videoResolution)
-}).then(listenerId => {
-  // you can clear this listener w/ Device.clear(listenerId)
-})
+Device.provision("12345678910", "987654321111")
+    .then(result => {
+        console.log(result)
+    })
 ```
-
-value of `videoResolution`:
+Value of `result`:
 
 ```javascript
-[
-  1920,
-  1080
-]
+null
 ```
 
 
@@ -2095,32 +943,21 @@ Request:
 {
   "jsonrpc": "2.0",
   "id": 1,
-  "method": "device.onVideoResolutionChanged",
+  "method": "device.provision",
   "params": {
-    "listen": true
+    "accountId": "12345678910",
+    "deviceId": "987654321111"
   }
 }
 ```
 
 Response:
-```json
-{
-  "jsonrpc": "2.0",
-  "id": "1",
-  "result": {
-    "listening": "true"
-  }
-}
-```
 
 ```json
 {
   "jsonrpc": "2.0",
   "id": 1,
-  "result": [
-    1920,
-    1080
-  ]
+  "result": null
 }
 ```
 
@@ -2128,81 +965,28 @@ Response:
 
 
 
+
 ---
 
 
 
+### Additional methods
+The following methods are documented as part of a related set of method APIs.
+
+For more information, follow the links under the "Documentation" column.
+
+| JavaScript | RPC | Parameters | Documentation |
+|------------|-----|------------|---------------|
+| _NA_ | setName | `(name?: string)` | [name](#name) |
+| _NA_ | setPostalCode | `(code?: string)` | [postalCode](#postalcode) |
+| _NA_ | setDeveloperMode | `(developerMode?: boolean)` | [developerMode](#developermode) |
+| _NA_ | nameResponse | `(response: ProviderResponse)` | [DeviceSettingsProvider](#devicesettingsprovider) |
+| _NA_ | postalCodeResponse | `(response: ProviderResponse)` | [DeviceSettingsProvider](#devicesettingsprovider) |
 
 
 
 
 ## Events
-
-### deviceNameChanged
-This API is **deprecated** since version 0.6.0. Use `Device.name()` instead.
-
-Get the human readable name of the device
-
-
-See also: [listen()](#listen), [once()](#listen), [clear()](#listen).
-
-Event value:
-
-| Type | Description |
-| ---- | ----------- |
-| `string` | the device friendly-name |
-
-
-**Examples**
-
-Getting the device name:
-
-JavaScript:
-
-```javascript
-import { Device } from '@firebolt-js/sdk'
-
-Device.listen('deviceNameChanged', value => {
-  console.log(value)
-})
-```
-Value of `value`
-
-```javascript
-"Living Room"
-```
-
-
-<details>
-  <summary>JSON-RPC:</summary>
-
-Request:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "device.onDeviceNameChanged",
-  "params": {}
-}
-```
-
-Response:
-
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "result": "Living Room"
-}
-```
-
-</details>
-
-
-
----
-
 
 
 
@@ -2213,89 +997,268 @@ For more information, follow the links under the "Documentation" column.
 
 | JavaScript | RPC | Payload | Documentation |
 |------------|-----|---------|---------------|
-| hdcpChanged | onHdcpChanged | [BooleanMap](./TypesSchema#/definitions/BooleanMap) | [hdcp](#hdcp) |
-| hdrChanged | onHdrChanged | [BooleanMap](./TypesSchema#/definitions/BooleanMap) | [hdr](#hdr) |
-| audioChanged | onAudioChanged | [AudioProfiles](#audioprofiles) | [audio](#audio) |
-| screenResolutionChanged | onScreenResolutionChanged | [bigint, bigint] | [screenResolution](#screenresolution) |
-| videoResolutionChanged | onVideoResolutionChanged | [bigint, bigint] | [videoResolution](#videoresolution) |
+| _NA_ | onRequestName | [ProviderRequest](#providerrequest) | [](#) |
+| _NA_ | onRequestPostalCode | [ProviderRequest](#providerrequest) | [](#) |
 | nameChanged | onNameChanged | string | [name](#name) |
-| networkChanged | onNetworkChanged | object | [network](#network) |
+| postalCodeChanged | onPostalCodeChanged | string | [postalCode](#postalcode) |
+| developerModeChanged | onDeveloperModeChanged | boolean | [developerMode](#developermode) |
 
 
 
 
 
+## Provider Interfaces
+Providers are interfaces that your app can implement in order to provide certain capabilties back to the platform.
 
+To register a provider, use the [`provide()`](#provide) method.
 
-## Schemas
-
-### Resolution
-
+Every provider interface method has the following signature:
 
 ```typescript
-type Resolution = [bigint, bigint]
+(parameters: object | void, session: ProviderSession) => {}
+```
+
+`ProviderSession` has the following interface:
+
+```typescript
+
+interface ProviderSession {
+    correlationId(): string        // Returns the correlation id of the current provider session
+}
+
+
+```
+
+### DeviceSettingsProvider
+The provider interface for the `xrn:firebolt:capability:settings:device` capability.
+
+```typescript
+interface DeviceSettingsProvider {
+	name(parameters?: object, session?: ProviderSession): Promise<string>
+	postalCode(parameters?: object, session?: ProviderSession): Promise<string>
+}
+
+```
+
+Usage:
+
+```typescript
+Device.provide('xrn:firebolt:capability:settings:device', provider: DeviceSettingsProvider | object)
+```
+
+#### name
+
+Request the user-assigned name of this device from the device settings provider.
+
+```typescript
+function name(parameters?: object, session?: ProviderSession): Promise<string>
+```
+
+Provider methods always have two arguments:
+
+| Param                  | Type                 | Required                 | Summary                 |
+| ---------------------- | -------------------- | ------------------------ | ----------------------- |
+| `parameters` | `object` | false |   |
+| `session` | `ProviderSession` | false |   |
+
+
+
+
+Promise resolution:
+
+| Type | Description |
+| ---- | ----------- |
+| `string` |  |
+
+
+#### postalCode
+
+Request the user-asigned postal code of this device from the device settings provider.
+
+```typescript
+function postalCode(parameters?: object, session?: ProviderSession): Promise<string>
+```
+
+Provider methods always have two arguments:
+
+| Param                  | Type                 | Required                 | Summary                 |
+| ---------------------- | -------------------- | ------------------------ | ----------------------- |
+| `parameters` | `object` | false |   |
+| `session` | `ProviderSession` | false |   |
+
+
+
+
+Promise resolution:
+
+| Type | Description |
+| ---- | ----------- |
+| `string` |  |
+
+
+
+
+#### Examples
+
+**Register your app to provide the `xrn:firebolt:capability:settings:device` capability.**
+
+```javascript
+import { Device } from '@firebolt-js/manage-sdk'
+
+class MyDeviceSettingsProvider {
+
+    async name(parameters, session) {
+        return await Promise.resolve("Living Room")
+    }
+
+    async postalCode(parameters, session) {
+        return await Promise.resolve("19103")
+    }
+
+}
+
+Device.provide('xrn:firebolt:capability:settings:device', new MyDeviceSettingsProvider())
+```
+
+<details>
+    <summary>**JSON-RPC**</summary>
+
+**Register to recieve each provider API**
+
+Request:
+
+```json
+
+{
+    "id": 1,
+    "method": "onRequestName",
+    "params": {
+        "listen": true
+    }
+}
+
+{
+    "id": 2,
+    "method": "onRequestPostalCode",
+    "params": {
+        "listen": true
+    }
+}
+
+```
+
+Response:
+
+```json
+
+{
+    "id": 1,
+    "result": {
+        "listening": true,
+        "event": "Device.onRequestName"
+    }            
+ 
+}
+
+{
+    "id": 2,
+    "result": {
+        "listening": true,
+        "event": "Device.onRequestPostalCode"
+    }            
+ 
+}
+
 ```
 
 
 
----
+**Asynchronous event to initiate name()**
 
-### NetworkType
+Event Response:
 
-
-The type of network that is currently active
-
-```typescript
-type NetworkType = 'wifi' | 'ethernet' | 'hybrid'
-```
-
-
-
----
-
-### NetworkState
-
-
-The type of network that is currently active
-
-```typescript
-type NetworkState = 'connected' | 'disconnected'
-```
-
-
-
----
-
-### AudioProfiles
-
-
-```typescript
-type AudioProfiles = {
-  stereo: boolean
-  dolbyDigital: boolean
-  dolbyDigitalPlus: boolean
-  dolbyAtmos: boolean
+```json
+{
+    "id": 1,
+    "result": {
+        "correlationId": "123",
+        "parameters": null
+    }
 }
 ```
 
-See also: 
+**App initiated response to event**
 
- - [BooleanMap](./TypesSchema#/definitions/BooleanMap)
- - [AudioProfile](./TypesSchema#/definitions/AudioProfile)
+Request:
 
----
-
-### AudioProfile
-
-
-```typescript
-type AudioProfile;
+```json
+{
+    "id": 3,
+    "method": "nameResponse",
+    "params": {
+        "response": {
+            "correlationId": "123",
+            "result": "Living Room"
+        }
+    }
+}
 ```
 
-See also: 
+Response:
 
- - [AudioProfile](./TypesSchema#/definitions/AudioProfile)
+```json
+{
+    "id": 3,
+    "result": true
+}
+```
 
----
+
+
+**Asynchronous event to initiate postalCode()**
+
+Event Response:
+
+```json
+{
+    "id": 2,
+    "result": {
+        "correlationId": "123",
+        "parameters": null
+    }
+}
+```
+
+**App initiated response to event**
+
+Request:
+
+```json
+{
+    "id": 4,
+    "method": "postalCodeResponse",
+    "params": {
+        "response": {
+            "correlationId": "123",
+            "result": "19103"
+        }
+    }
+}
+```
+
+Response:
+
+```json
+{
+    "id": 4,
+    "result": true
+}
+```
+
+
+
+
+</details>
+
 
 

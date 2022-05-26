@@ -3,7 +3,7 @@ title: Types
 ---
 # Types Schema
 ---
-Version The Firebolt JS SDK
+Version The Firebolt JS Manage SDK [Alpha 4]
 
 
 ## JSON-Schema
@@ -61,7 +61,7 @@ type SemanticVersion = {
 ### AudioProfile
 
 ```typescript
-type AudioProfile = 'stereo' | 'dolbyDigital' | 'dolbyDigitalPlus' | 'dolbyAtmos'
+type AudioProfile = 'stereo' | 'dolbyDigital5.1' | 'dolbyDigital7.1' | 'dolbyDigital5.1+' | 'dolbyDigital7.1+' | 'dolbyAtmos'
 ```
 
 
